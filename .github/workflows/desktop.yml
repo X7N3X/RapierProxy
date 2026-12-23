@@ -36,13 +36,13 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Linux dependencies
@@ -63,9 +63,18 @@ jobs:
       - name: Check application and disk image
         if: runner.os == 'macOS'
         run: |
-          codesign --verify --deep --strict "src-tauri/target/release/bundle/macos/RapierProxy Desktop.app"
-          hdiutil verify src-tauri/target/release/bundle/dmg/*.dmg
-          "src-tauri/target/release/bundle/macos/RapierProxy Desktop.app/Contents/MacOS/rapier-desktop" --check-ui
+          # A DMG-only build can remove the intermediate .app. Test the shipped copy.
+          set -euo pipefail
+          images=(src-tauri/target/release/bundle/dmg/*.dmg)
+          test "${#images[@]}" -eq 1
+          hdiutil verify "${images[0]}"
+          volume="$(mktemp -d "$RUNNER_TEMP/rapier.XXXXXXXX")"
+          hdiutil attach -readonly -nobrowse -mountpoint "$volume" "${images[0]}"
+          trap 'hdiutil detach "$volume"' EXIT
+          app="$volume/RapierProxy Desktop.app"
+          codesign --verify --deep --strict "$app"
+          test -x "$app/Contents/MacOS/rapier-mihomo"
+          "$app/Contents/MacOS/rapier-desktop" --check-ui
       - name: Check Windows UI and native bridge
         if: runner.os == 'Windows'
         run: |
@@ -73,7 +82,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw 'UI check failed' }
       - name: Check artifacts and make checksums
         run: python scripts/desktop-package.py ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: RapierProxy-${{ matrix.target }}
           path: dist/desktop/${{ matrix.target }}/*

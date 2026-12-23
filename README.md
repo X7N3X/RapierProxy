@@ -6,7 +6,8 @@
   <strong><a href="https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-windows-x64-setup.exe">Скачать для Windows</a></strong> ·
   <strong><a href="https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-android.apk">Скачать для Android</a></strong> ·
   <a href="https://github.com/X7N3X/RapierProxy/releases/tag/v0.8.0">Все файлы 0.8.0</a> ·
-  <a href="https://github.com/X7N3X/RapierProxy/issues/new/choose">Обратная связь</a>
+  <a href="https://github.com/X7N3X/RapierProxy/issues/new/choose">Обратная связь</a> ·
+  <a href="docs/README.en.md">English</a>
 </p>
 
 # RapierProxy
@@ -25,7 +26,7 @@ VPN-клиент для подписок Rapier. Выберите сервер, 
 
 На Windows нужен WebView2 Runtime. Установщик пока без подписи Authenticode. Сверьте [контрольные суммы](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS.txt) и [отпечаток сертификата APK](SECURITY.md#файлы-релиза-080).
 
-Linux x64 и macOS (Intel и Apple Silicon) — экспериментальные порты. Для них подготовлены [задания сборки](.github/workflows/desktop.yml). Проверенных установщиков для этих систем в этом выпуске нет.
+Linux x64 и macOS (Intel и Apple Silicon) — экспериментальные порты. В [GitHub Actions](https://github.com/X7N3X/RapierProxy/actions/workflows/desktop.yml) можно посмотреть результат сборки для каждой системы. Проверенных установщиков для этих систем в этом выпуске нет.
 
 ## Первое подключение
 
@@ -113,7 +114,7 @@ Get-FileHash .\RapierProxy-0.8.0-windows-x64-setup.exe -Algorithm SHA256
 <summary>Архив прежней инструкции, в том числе для Windows на .NET</summary>
 
 <!-- previous-guide -->
-# RapierProxy
+### RapierProxy
 
 Тестовая версия **0.8.0** включает Android 9+ и новый [RapierProxy Desktop](DESKTOP.md) на Tauri 2. Для Windows x64, Linux x64, macOS Intel и Apple Silicon предусмотрены отдельные задания сборки. Готовность исходников не означает, что все платформы проверены на устройствах.
 

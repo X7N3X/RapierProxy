@@ -22,7 +22,12 @@ A VPN client for Rapier subscriptions. Connect to a server, route traffic by app
 
 Windows requires WebView2 Runtime. The Windows installer does not have an Authenticode signature. Check the [file hashes](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS.txt) and the [APK signing certificate](../SECURITY.md#файлы-релиза-080).
 
-Linux x64 and macOS (Intel and Apple Silicon) are experimental. See [desktop builds](https://github.com/X7N3X/RapierProxy/actions/workflows/desktop.yml) for current progress. CI tests do not establish that device-wide tunneling works.
+### Experimental downloads
+
+- Linux x64 — [AppImage](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.AppImage) · [DEB](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.deb) · [RPM](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.rpm) · [SHA-256](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS-linux-x64.txt)
+- macOS — [Apple Silicon](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-macos-arm64.dmg) · [Intel](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-macos-intel.dmg) · [SHA-256](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS-macos.txt)
+
+Linux requires Secret Service and, for TUN, polkit and access to `/dev/net/tun`. The macOS application has an ad hoc signature and is not notarized. macOS may block it. [CI checks](https://github.com/X7N3X/RapierProxy/actions/runs/51389481365) cover the UI and local networking. Device-wide VPN routing has not yet been verified.
 
 ## Connect
 

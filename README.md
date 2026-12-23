@@ -24,9 +24,18 @@ VPN-клиент для подписок Rapier. Выберите сервер, 
 | Windows x64 без установки | [Portable ZIP](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-windows-x64.zip) | Распакуйте **весь** архив и запустите `rapier-desktop.exe` |
 | Android 9+ | [Подписанный APK](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-android.apk) | Откройте скачанный APK на телефоне и подтвердите установку |
 
-На Windows нужен WebView2 Runtime. Установщик пока без подписи Authenticode. Сверьте [контрольные суммы](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS.txt) и [отпечаток сертификата APK](SECURITY.md#файлы-релиза-080).
+На Windows нужен WebView2 Runtime. Установщик пока без подписи Authenticode. Сверьте [контрольные суммы файлов Windows и Android](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS.txt) и [отпечаток сертификата APK](SECURITY.md#файлы-релиза-080).
 
-Linux x64 и macOS (Intel и Apple Silicon) — экспериментальные порты. В [GitHub Actions](https://github.com/X7N3X/RapierProxy/actions/workflows/desktop.yml) можно посмотреть результат сборки для каждой системы. Проверенных установщиков для этих систем в этом выпуске нет.
+### Экспериментальные сборки
+
+| Платформа | Файлы | Проверка |
+| --- | --- | --- |
+| Linux x64 | [AppImage](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.AppImage) · [DEB](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.deb) · [RPM](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-linux-x64.rpm) | [SHA-256](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS-linux-x64.txt) |
+| macOS | [Apple Silicon](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-macos-arm64.dmg) · [Intel](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/RapierProxy-0.8.0-macos-intel.dmg) | [SHA-256](https://github.com/X7N3X/RapierProxy/releases/download/v0.8.0/SHA256SUMS-macos.txt) |
+
+Linux требует системного хранилища Secret Service, а для TUN — polkit и `/dev/net/tun`. Для AppImage разрешите запуск файла как программы. На Mac используется локальная подпись ad hoc без Developer ID и нотариализации. Система может заблокировать запуск.
+
+[Автоматические проверки](https://github.com/X7N3X/RapierProxy/actions/runs/51389481365) включают запуск интерфейса и обмен данными между двумя локальными процессами. Для Mac проверяется приложение внутри DMG. Подключение устройства к реальному серверу через TUN и восстановление маршрутов после отключения пока не проверены.
 
 ## Первое подключение
 

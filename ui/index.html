@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru" data-theme="rapier">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>RapierProxy</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><img id="wallpaper" src="fjord.webp" alt=""></div>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h7m5 0h6M3 17h12m5 0h1"/><circle cx="12" cy="7" r="2.7"/><circle cx="17" cy="17" r="2.7"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="m14 2-10 12h7l-1 8 10-13h-7z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7.1 5.8a8 8 0 1 0 9.8 0"/></symbol>
+  </svg>
+  <header class="bar">
+    <div class="brand"><span class="brand-tile"><img src="rapier.svg" alt=""></span>RapierProxy</div>
+    <nav class="rail" aria-label="Разделы">
+      <button type="button" data-page="home" aria-current="page" aria-label="Главная" title="Главная"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Главная</span></button>
+      <button type="button" data-page="profiles" aria-label="Профили"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Профили</span></button>
+      <button type="button" data-page="settings" aria-label="Настройки" title="Настройки"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Настройки</span></button>
+    </nav>
+    <details id="quick-menu" class="quick-menu">
+      <summary aria-label="Быстрые действия">···</summary>
+      <div class="menu-panel">
+        <button type="button" data-settings="routing">Маршрутизация приложений</button>
+        <button type="button" data-settings="sites">Маршрутизация сайтов</button>
+        <button type="button" data-settings="theme">Оформление</button>
+        <button type="button" data-settings="diagnostics">Диагностика</button>
+      </div>
+    </details>
+  </header>
+  <div class="workspace">
+    <main id="home" class="dashboard" aria-label="Подключение">
+      <section class="connection" data-state="disconnected" aria-labelledby="status">
+        <div class="connection-main">
+          <h1 class="connection-status"><span class="status-light"></span><span id="status" role="status">Отключено</span></h1>
+          <p id="timer" class="numbers" hidden>00:00:00</p>
+          <p id="proxy-endpoint" hidden>HTTP-прокси · 127.0.0.1:10809</p>
+          <p id="notice" role="status" hidden></p>
+        </div>
+        <div class="dock">
+          <button type="button" id="choose-server" aria-haspopup="dialog">
+            <span class="location" id="location" aria-hidden="true"><svg class="icon"><use href="#i-world"/></svg></span>
+            <strong id="current-server">Автовыбор</strong>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span id="current-delay" class="numbers" hidden></span>
+          </button>
+          <button id="connect" type="button">
+            <span id="connect-label">Подключить</span><svg class="icon" aria-hidden="true"><use href="#i-power"/></svg>
+          </button>
+        </div>
+        <footer class="metrics">
+          <span aria-label="Получено">↓ <span id="received">0 Б</span></span>
+          <span aria-label="Отправлено">↑ <span id="sent">0 Б</span></span>
+          <label class="tun-control">TUN<input type="checkbox" id="tun" checked></label>
+        </footer>
+      </section>
+    </main>
+    <main id="profiles" class="settings" hidden aria-labelledby="profiles-title">
+      <div class="section-head"><h1 id="profiles-title">Профили</h1><button id="add-profile" class="primary" type="button">Добавить</button></div>
+      <p id="profiles-empty" class="muted">Добавь подписку, чтобы выбрать сервер.</p>
+      <section id="active-profile" class="settings-group profile-card" hidden>
+        <div class="section-head"><h2 id="profile-name"></h2><span class="badge">Выбран</span></div>
+        <dl class="details-list"><div><dt>Срок действия</dt><dd id="profile-expiry"></dd></div><div><dt>Трафик</dt><dd id="profile-usage"></dd></div><div><dt>Обновлено</dt><dd id="profile-updated"></dd></div></dl>
+        <div class="provider-links" hidden><button class="secondary" type="button" data-link="support">Поддержка</button><button class="secondary" type="button" data-link="website">Сайт ↗</button></div>
+        <div class="settings-actions"><button id="profile-refresh" class="secondary" type="button">Обновить</button><button id="profile-remove" class="secondary" type="button">Удалить</button></div>
+      </section>
+      <div id="other-profiles"></div>
+      <p role="status" id="profile-feedback" hidden></p>
+    </main>
+    <main id="settings" class="settings" hidden aria-labelledby="settings-title">
+      <h1 id="settings-title">Настройки</h1>
+      <section class="settings-group" aria-labelledby="network-title">
+        <h2 id="network-title">Подключение</h2>
+        <button type="button" class="settings-row" data-settings="network"><span class="row-mark" aria-hidden="true">⇌</span><span><strong>Режим и проверка серверов</strong><small>TUN, локальный HTTP-прокси и задержка</small></span><span class="arrow">›</span></button>
+        <button type="button" class="settings-row" data-settings="routing"><span class="row-mark" aria-hidden="true">⇄</span><span><strong>Маршрутизация приложений</strong><small id="settings-routing-value">Все приложения через VPN</small></span><span class="arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="settings-row" data-settings="sites"><span class="row-mark" aria-hidden="true">⊕</span><span><strong>Маршрутизация сайтов</strong><small id="settings-sites-value">Все сайты через VPN</small></span><span class="arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="settings-row" data-settings="subscription"><span class="row-mark" aria-hidden="true">◎</span><span><strong>Подписка</strong><small>Добавление, обновление и удаление</small></span><span class="arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="settings-row" data-settings="diagnostics"><span class="row-mark" aria-hidden="true">⌁</span><span><strong>Диагностика</strong><small>Статус и сведения о подключении</small></span><span class="arrow" aria-hidden="true">›</span></button>
+      </section>
+      <section class="settings-group" aria-labelledby="app-settings-title">
+        <h2 id="app-settings-title">Приложение</h2>
+        <button type="button" class="settings-row" data-settings="startup"><span class="row-mark" aria-hidden="true"><svg class="icon"><use href="#i-power"/></svg></span><span><strong>Автозапуск</strong><small>Запуск и подключение VPN</small></span><span class="arrow">›</span></button>
+        <button type="button" class="settings-row" data-settings="theme"><span class="row-mark" aria-hidden="true">◐</span><span><strong>Оформление</strong><small id="settings-theme-value">Rapier</small></span><span class="arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="settings-row" data-settings="about"><span class="row-mark" aria-hidden="true">ⓘ</span><span><strong>О программе</strong><small>Версия и используемые компоненты</small></span><span class="arrow" aria-hidden="true">›</span></button>
+      </section>
+    </main>
+  </div>
+      <dialog id="servers-dialog" class="server-panel" aria-labelledby="servers-title">
+        <div class="server-header">
+          <div class="section-head"><h2 id="servers-title">Серверы</h2><button type="button" class="secondary compact" id="ping" title="HTTPS-запрос через каждый сервер">Проверить</button><button type="button" class="icon-action" id="close-servers" aria-label="Закрыть">×</button></div>
+          <small id="ping-hint" class="muted" role="status" hidden></small>
+          <div class="search-field" id="server-search-field" hidden>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="server-search" placeholder="Поиск сервера" aria-label="Поиск сервера">
+          </div>
+        </div>
+        <p id="empty-servers" class="muted">Добавь ссылку из бота Rapier, чтобы загрузить список серверов.</p>
+        <p id="no-results" class="muted" hidden>Серверы по этому запросу не найдены.</p>
+        <template id="server-icon"><span class="server-icon"><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg></span></template>
+        <div id="server-list" role="radiogroup" aria-label="Выбор сервера"></div>
+        <div class="subscription">
+          <div><h2>Подписка</h2><p id="subscription-details" class="muted" hidden></p></div>
+          <p id="subscription-state" class="badge">Не добавлена</p>
+          <div class="provider-links" hidden><button class="secondary" type="button" data-link="support">Поддержка</button><button class="secondary" type="button" data-link="website">Сайт ↗</button></div>
+          <button id="open-import" type="button" class="secondary">Добавить подписку</button>
+        </div>
+      </dialog>
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="panel-title">
+    <header class="dialog-heading"><h2 id="panel-title">Настройки</h2><button type="button" id="close-settings" class="icon-action" aria-label="Закрыть">×</button></header>
+    <p id="settings-feedback" role="status" class="muted" hidden></p>
+    <section data-panel="routing" hidden>
+      <p class="muted" id="routing-hint">Правила применяются при следующем подключении VPN.</p>
+      <fieldset id="routing-modes" class="themes">
+        <legend>Режим VPN</legend>
+        <label><input type="radio" name="routing-mode" value="all"><span>Все приложения</span></label>
+        <label><input type="radio" name="routing-mode" value="only"><span>Только выбранные через VPN</span></label>
+        <label><input type="radio" name="routing-mode" value="exclude"><span>Все, кроме выбранных</span></label>
+      </fieldset>
+      <div id="routing-apps-area" hidden>
+        <div class="routing-toolbar"><h3>Выбранные приложения</h3><button type="button" class="secondary" id="routing-pick">Добавить</button></div>
+        <div id="routing-selected" class="app-list"></div>
+        <p id="routing-empty" class="muted">Список пуст.</p>
+        <div id="installed-apps-area" hidden>
+          <label for="installed-search" class="visually-hidden">Поиск приложений</label>
+          <input class="text-input" type="search" id="installed-search" placeholder="Поиск приложений">
+          <div id="installed-apps" class="app-list"></div>
+        </div>
+      </div>
+    </section>
+    <section data-panel="sites" hidden>
+      <p class="muted" id="sites-hint">Правила действуют для домена и его поддоменов при следующем подключении VPN.</p>
+      <fieldset id="site-modes" class="themes">
+        <legend>Режим для сайтов</legend>
+        <label><input type="radio" name="site-mode" value="all">Все сайты</label>
+        <label><input type="radio" name="site-mode" value="only">Только выбранные через VPN</label>
+        <label><input type="radio" name="site-mode" value="exclude">Все, кроме выбранных</label>
+      </fieldset>
+      <div id="site-list-area" hidden>
+        <form id="site-form" class="site-form">
+          <label class="visually-hidden" for="site-input">Домен или ссылка</label>
+          <input class="text-input" id="site-input" type="search" placeholder="example.com" required autocomplete="off" spellcheck="false">
+          <button type="submit" id="site-add" class="secondary">Добавить</button>
+        </form>
+        <p id="site-error" class="muted" role="status" hidden></p>
+        <div id="site-list" class="app-list"></div>
+        <p id="site-empty" class="muted">Список пуст.</p>
+      </div>
+    </section>
+    <section data-panel="startup" hidden>
+      <div id="windows-launch" hidden>
+        <label class="animation-option"><input type="checkbox" id="login-start">Запускать при входе в систему</label>
+        <label class="animation-option"><input type="checkbox" data-option="startHidden">При входе сворачивать в трей</label>
+        <label class="animation-option"><input type="checkbox" data-option="connectOnOpen">Подключаться при открытии RapierProxy</label>
+        <p class="muted">Для запуска TUN система может запросить права администратора.</p>
+      </div>
+      <div id="android-launch" hidden>
+        <p class="muted">Подключись в режиме TUN, затем в системных настройках VPN открой RapierProxy и включи «Постоянный VPN».</p>
+        <button type="button" class="primary" id="vpn-settings">Открыть настройки VPN</button>
+      </div>
+    </section>
+    <section data-panel="network" hidden>
+      <label class="animation-option"><input id="tun-setting" type="checkbox">Использовать TUN</label>
+      <p class="muted">TUN направляет трафик устройства по правилам приложений. При выключенном TUN укажи HTTP-прокси 127.0.0.1:10809 в нужной программе. Для этого режима выбери «Все приложения».</p>
+      <label class="animation-option"><input data-option="autoPing" type="checkbox">Проверять серверы при открытии профиля</label>
+      <label class="animation-option" id="tray-option" hidden><input data-option="tray" type="checkbox">При закрытии сворачивать в трей</label>
+    </section>
+    <section data-panel="theme" hidden>
+      <h3>Фон главного экрана</h3>
+      <img id="background-preview" alt="Предпросмотр фона" src="fjord.webp">
+      <div class="settings-actions">
+        <button type="button" class="primary" id="pick-background">Выбрать фото</button>
+        <button type="button" class="secondary" id="reset-background" disabled>Фон по умолчанию</button>
+      </div>
+      <label class="animation-option">Затемнение <input type="range" id="dim" min="0" max="75" step="5" value="15"><output id="dim-value" for="dim">15%</output></label>
+      <label class="animation-option"><input data-option="black" type="checkbox">Скрывать фото в тёмных темах</label>
+        <fieldset class="themes">
+          <legend>Оформление</legend>
+          <label><input type="radio" name="theme" value="auto">Как в системе</label>
+          <label><input type="radio" name="theme" value="rapier"><span class="theme-sample sample-rapier"></span>Rapier</label>
+          <label><input type="radio" name="theme" value="dark"><span class="theme-sample sample-dark"></span>Тёмная</label>
+          <label><input type="radio" name="theme" value="light"><span class="theme-sample sample-light"></span>Светлая</label>
+        </fieldset>
+        <label class="animation-option"><input type="checkbox" id="animations">Анимации интерфейса</label>
+        <fieldset class="themes"><legend>Цвет интерфейса</legend><div id="palettes" class="palette-grid"></div><label>Свой цвет <input id="custom-color" type="color" value="#74d9b6"></label></fieldset>
+        <label class="animation-option">Размер текста <select data-option="scale"><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option></select></label>
+    </section>
+    <section data-panel="subscription" hidden>
+        <div class="settings-actions">
+          <button id="replace" type="button" class="secondary">Добавить подписку</button>
+          <button id="refresh" type="button" class="secondary" hidden>Обновить</button>
+          <button id="remove" type="button" class="secondary" hidden>Удалить</button>
+        </div>
+    </section>
+    <section data-panel="diagnostics" hidden>
+      <dl class="details-list">
+        <div><dt>Состояние</dt><dd id="diagnostic-status"></dd></div>
+        <div><dt>Сервер</dt><dd id="diagnostic-server"></dd></div>
+        <div><dt>Профилей в подписке</dt><dd id="diagnostic-servers"></dd></div>
+      </dl>
+      <p id="diagnostic-error" class="muted" hidden></p>
+    </section>
+    <section data-panel="about" hidden>
+      <dl class="details-list">
+        <div><dt>Версия RapierProxy</dt><dd id="about-version">0.7.1</dd></div>
+        <div><dt>Сетевые компоненты</dt><dd id="about-engine">Xray</dd></div>
+      </dl>
+    </section>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <h2 id="import-title">Подписка Rapier</h2>
+      <label for="subscription-url">Ссылка из бота или личного кабинета</label>
+      <input class="text-input" id="subscription-url" type="url" required inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://bot.rapier.su/sub/…">
+      <p id="import-error" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-import" class="secondary">Отмена</button>
+        <button type="submit" id="save-import" class="primary">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

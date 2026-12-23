@@ -1,0 +1,45 @@
+name: Ошибка
+description: Подключение, интерфейс или установка RapierProxy
+title: "[Ошибка] "
+body:
+  - type: markdown
+    attributes:
+      value: "Не прикладывайте подписку, QR-коды, адреса серверов, UUID и полные журналы. Уязвимости сообщайте приватно по инструкции SECURITY.md."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Платформа
+      options:
+        - Windows
+        - Android
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версии приложения и ОС
+      placeholder: "0.8.0, Windows 11 x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Режим
+      options:
+        - TUN
+        - HTTP-прокси
+        - Не относится к подключению
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести ошибку
+      description: Какие действия привели к ошибке? Что ожидалось и что произошло?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Сообщение об ошибке
+      description: Удалите личные данные и ссылки из текста или снимка экрана.

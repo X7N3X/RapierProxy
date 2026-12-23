@@ -1,0 +1,81 @@
+name: RapierProxy Desktop
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "ui/**"
+      - "scripts/desktop-*"
+      - ".github/workflows/desktop.yml"
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: dmg
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+    env:
+      NO_STRIP: "true"
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libssl-dev libdbus-1-dev libsecret-1-dev librsvg2-dev patchelf libfuse2 rpm xvfb
+      - name: Rust and signed-off dependency versions
+        run: |
+          rustup default stable
+          python scripts/desktop-core.py ${{ matrix.target }}
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+      - name: Bundle
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci --bundles ${{ matrix.bundles }} -- --locked
+      - name: Check embedded UI and native bridge
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a src-tauri/target/release/rapier-desktop --check-ui
+      - name: Check application and disk image
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict "src-tauri/target/release/bundle/macos/RapierProxy Desktop.app"
+          hdiutil verify src-tauri/target/release/bundle/dmg/*.dmg
+          "src-tauri/target/release/bundle/macos/RapierProxy Desktop.app/Contents/MacOS/rapier-desktop" --check-ui
+      - name: Check Windows UI and native bridge
+        if: runner.os == 'Windows'
+        run: |
+          $p = Start-Process -FilePath src-tauri/target/release/rapier-desktop.exe -ArgumentList '--check-ui' -PassThru -Wait -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw 'UI check failed' }
+      - name: Check artifacts and make checksums
+        run: python scripts/desktop-package.py ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RapierProxy-${{ matrix.target }}
+          path: dist/desktop/${{ matrix.target }}/*
+          if-no-files-found: error
+          retention-days: 14

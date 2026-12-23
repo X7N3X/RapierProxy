@@ -1,0 +1,17 @@
+name: Предложение
+description: Идея для интерфейса или поведения клиента
+title: "[Идея] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Какую задачу хотите решить?
+      description: Укажите платформу и опишите пример использования без личных данных.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Как это должно работать?
+    validations:
+      required: true
